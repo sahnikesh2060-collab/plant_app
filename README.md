@@ -1,365 +1,221 @@
-# Plant Disease Detection System
+# PlantDx – Plant Disease Detection System
 
-<p align="center">
-  <strong>PlantDx</strong> is a full-stack machine learning web platform that predicts plant leaf diseases from uploaded images and returns actionable treatment and prevention guidance.
-</p>
+Take a photo of a plant leaf and get the likely disease, how sure the app is, and clear steps to treat and
+prevent it – in **English, Hindi or Nepali**, on a computer or a phone, **without internet**.
 
-<p align="center">
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white">
-  <img alt="Flask" src="https://img.shields.io/badge/Flask-API-000000?style=for-the-badge&logo=flask&logoColor=white">
-  <img alt="React" src="https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=111111">
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-Build-646CFF?style=for-the-badge&logo=vite&logoColor=white">
-  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white">
-  <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-Model-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white">
-</p>
+- Dataset: [New Plant Diseases Dataset (Kaggle)](https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset)
+- Original project: <https://github.com/RIT8603/Plant-Disease-Detection-System>
 
 ---
 
-## GitHub Repository Link
+## Start the app (Windows)
 
-> Add your public GitHub repository URL here after uploading the project.
+1. Double-click **`start.bat`**.
+   The first run installs what is needed; after that it starts in a few seconds.
+2. The browser opens at <http://localhost:5000> (if that port is busy the app picks another one and shows
+   the address in the black window).
+3. Keep the black window open while you use the app. Close it (or press `Ctrl+C`) to stop.
 
-```text
-https://github.com/RIT8603/Plant-Disease-Detection-System
-```
+### Use it on a phone
 
-## Dataset Link
+1. Connect the phone to the **same Wi-Fi** as the computer.
+2. On the computer, open the app's home page – it shows a **QR code** and an address such as
+   `http://192.168.1.20:5000`.
+3. Scan the code with the phone camera (or type the address in the phone browser).
+4. Tap **Check plant → Take photo**.
 
-This project uses the New Plant Diseases Dataset from Kaggle:
+If the phone cannot open the page, Windows Firewall is blocking it: when Windows asks
+"Allow Python to communicate on private networks?" choose **Allow**.
 
-[New Plant Diseases Dataset - Kaggle](https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset)
+## How a farmer uses it
 
-## Demo Website Link
+1. **Choose the crop** (or "Not sure").
+2. **Take a photo of one leaf** – daylight, plain background, the leaf filling the picture.
+3. **Read or listen to the result**: disease name, how sure the app is, what to do now, how to prevent it.
 
-> Add your deployed website URL here after hosting the frontend and backend.
+The app says **"Not sure – please take another photo"** instead of guessing when the photo is dark,
+blurry, not a leaf, or the model's confidence is low.
 
-[Project Preview](https://plant-disease-frontend-9zza.onrender.com/)
+## Languages
 
+English, Hindi (हिंदी) and Nepali (नेपाली), chosen from the picker at the top of every page. On a first
+visit the app follows the browser language, and starts in Nepali on devices set to Nepal time.
+The "Listen" button appears only when the device has a voice for the chosen language.
 
----
+The Hindi and Nepali advice was machine-written and has not been reviewed by an agronomist or a native
+speaker – have someone check it before farmers rely on it. To add a language, copy
+`backend/treatments_ne.py` and add a block to `frontend/src/i18n.jsx`.
 
-## Overview
+## Online double-check (optional – Google Gemini)
 
-Plant diseases can reduce crop quality and yield when symptoms are not identified early. PlantDx helps users upload a leaf image, run disease detection through a Flask prediction API, and receive a readable diagnosis with confidence, disease category, treatment guidance, and prevention tips.
+The offline model always answers first, instantly. If you add a Google Gemini API key, the app also asks
+Gemini and **mixes the two into one answer** – the farmer sees a single result, not two.
 
-The platform includes a modern React interface, local prediction history, a trained machine learning model, and a backend API designed for image upload inference.
+How they are mixed (`backend/fusion.py`):
 
-## Features
-
-- Image upload with drag-and-drop support
-- Leaf preview before prediction
-- Flask `/predict` API for real-time model inference
-- Disease name, health category, and confidence score
-- Treatment and prevention recommendations
-- Local browser prediction history
-- Responsive React and Tailwind CSS interface
-- Model health endpoint for backend diagnostics
-- Graceful uncertainty messaging for low-confidence predictions
-- Reproducible training workflow from the Kaggle dataset
-
-## Tech Stack
-
-| Layer | Technology |
+| Situation | The one answer shown |
 | --- | --- |
-| Frontend | React, Vite, Tailwind CSS, React Router, Axios, Lucide React |
-| Backend | Python, Flask, Flask-CORS |
-| Machine Learning | scikit-learn, NumPy, Pillow |
-| Model Artifact | Pickle model stored at `backend/models/plant_disease_model.pkl` |
-| Dataset | Kaggle New Plant Diseases Dataset |
+| Both name the same disease | That disease, with higher certainty |
+| They name different diseases the app knows | Gemini's vote is added to the offline scores; the higher total wins, certainty drops, the other is listed under "It could also be" |
+| Gemini names a crop the offline model was never trained on, and the farmer chose "Not sure" for the crop | Gemini's answer and advice, marked as AI-written and never "Very sure" |
+| Same, but the farmer chose one of the 14 crops | The offline answer, with lower certainty |
+| Gemini sees no plant | "Not sure – take another photo" |
+| Gemini unavailable (no internet, usage limit) | The offline answer, with a one-line note |
 
-## Project Structure
+Gemini is not told what the offline model guessed, so its vote is independent. Gemini alone can never make
+the answer "Very sure": in a live check the offline model was right more often on the crops it knows.
 
-```text
-Plant-Disease-Detection-System/
-|-- backend/
-|   |-- app.py
-|   |-- image_features.py
-|   |-- model_utils.py
-|   |-- train_pkl_model.py
-|   |-- treatments.py
-|   |-- requirements.txt
-|   `-- models/
-|       `-- plant_disease_model.pkl
-|-- frontend/
-|   |-- src/
-|   |   |-- components/
-|   |   |-- pages/
-|   |   `-- services/
-|   |-- package.json
-|   `-- vite.config.js
-|-- /Documentation/
-|   `-- Plant Disease Detection System (2).docx
-|-- Notebook/
-|   `-- Plant_Disease_Detection_System.ipynb
-`-- README.md
-```
+1. Get a key at <https://aistudio.google.com/apikey>.
+2. Double-click **`set_gemini_key.bat`** and paste the key. It is saved in `backend/.env`, which git ignores.
+3. Restart the app.
 
-## Dataset
+What to know:
 
-The dataset is organized into class folders where each folder represents a plant disease or healthy class.
+- When the "Also ask the online AI" box on the check page is ticked, **the photo is sent to Google** over the
+  internet. Unticked, or with no key, nothing leaves the computer.
+- **Free keys are small.** Measured on 25 Nov 2026, a free-tier key allowed 20 requests per day per model
+  group (3.8/3.7 Flash share one allowance, 3.6/3.5 Flash another), so at most about 40 photos a day before the
+  app drops to the lighter Flash-Lite models (requests that fail because a model is overloaded may count too). For daily use by several farmers, turn on billing for the
+  key's Google project – Google then charges per request, so check its price list first.
+- The app tries the newest Flash model first and falls back to older ones when a model is overloaded or
+  out of allowance. When none can answer, the card says the online check is unavailable.
+- In a live test on 10 dataset photos Gemini matched the correct label 8 times; the offline model was right
+  on all 10. Treat Gemini as a second opinion, most useful for crops the offline model does not know.
+- Advice for the 38 known classes always comes from the app's own text (`treatments.py`). Only when Gemini's
+  answer is used for an unknown crop or problem is the advice AI-written, and the app says so.
+- Without internet a one-line note says the online check is unavailable and the offline result still works.
+- The model is picked automatically (newest Gemini Flash). Set `GEMINI_MODEL` in `backend/.env` to pin one.
 
-Expected dataset layout:
+## What it knows
 
-```text
-Dataset/
-`-- New Plant Diseases Dataset(Augmented)/
-    `-- New Plant Diseases Dataset(Augmented)/
-        |-- train/
-        |   |-- Apple___Apple_scab/
-        |   |-- Tomato___Early_blight/
-        |   `-- ...
-        `-- valid/
-            |-- Apple___Apple_scab/
-            |-- Tomato___Early_blight/
-            `-- ...
-```
+14 crops, 38 classes (26 diseases + 12 healthy):
+apple, blueberry, cherry, corn (maize), grape, orange, peach, bell pepper, potato, raspberry, soybean,
+squash, strawberry, tomato.
 
-Dataset details used during the latest training run:
+**Limits – please read**
 
-| Split | Images |
-| --- | ---: |
-| Training | 70,295 |
-| Validation | 17,572 |
-| Classes | 38 |
+- It only knows the crops above. A leaf from any other crop gets a wrong answer.
+- The dataset photos are single leaves on a plain background. Field photos with many leaves, soil or
+  shadows are harder; that is why the app asks for one leaf on a plain background.
+- It is a helper, not a replacement for an agriculture expert. Confirm serious problems before spending
+  money on chemicals, and always follow the pesticide label.
 
-Note: The Kaggle archive may contain duplicate paths that differ only by letter case. On Windows, those paths are merged during extraction because the filesystem is case-insensitive. This is expected and does not remove useful unique training data.
+## Model and results
 
-## Model Details
+| | Original model | Current model |
+| --- | --- | --- |
+| Type | scikit-learn SGD on handcrafted features | EfficientNet-B0 CNN (transfer learning, PyTorch → ONNX) |
+| Validation accuracy (17,572 images) | 84.77% | **99.69%** |
 
-The current deployed model is a scikit-learn pipeline trained on handcrafted image features extracted from each leaf image.
+Checked through the app's own prediction pipeline: 33 of 33 photos in the dataset's `test` folder correct,
+about 50 ms per photo on a laptop CPU. The weakest class is corn gray leaf spot (93.7% recall); all
+others are above 97.8%.
 
-Feature extraction includes:
+Training data: 70,295 images, 38 classes. Validation: 17,572 images the model never saw in training.
+Per-class results are stored in `backend/models/plant_disease_cnn.json`.
 
-- Downsampled RGB thumbnail features
-- RGB color histograms
-- HSV color histograms
-- Mean and standard deviation color statistics
-- Histogram of oriented gradients style texture features
-- Edge density statistics
+The app loads `backend/models/plant_disease_cnn.onnx` with ONNX Runtime (CPU, no GPU needed to run).
+If that file is missing it falls back to the original `plant_disease_model.pkl`.
 
-Classifier:
-
-- `StandardScaler`
-- `SGDClassifier`
-- Multiclass disease classification across 38 classes
-
-Latest validation result:
+## Project structure
 
 ```text
-Validation accuracy: 84.77%
+start.bat                      one-click launcher (Windows)
+backend/
+  app.py                       Flask server: API + serves the built web app
+  model_utils.py               loads the model, photo quality checks, prediction
+  gemini_client.py             optional online check (Google Gemini)
+  fusion.py                    mixes the offline and online results into one answer
+  treatments.py                advice for all 38 classes (English + Hindi)
+  treatments_ne.py             the same advice in Nepali
+  train_cnn.py                 trains the CNN and exports ONNX
+  train_pkl_model.py           original scikit-learn trainer
+  models/                      plant_disease_cnn.onnx / .json (+ original .pkl)
+frontend/                      React + Vite + Tailwind web app
+Dataset/                       Kaggle dataset (not committed)
 ```
 
-The model file is saved at:
-
-```text
-backend/models/plant_disease_model.pkl
-```
-
-## Installation
-
-### 1. Clone the repository
+## Manual setup
 
 ```bash
-git clone https://github.com/your-username/Plant-Disease-Detection-System.git
-cd Plant-Disease-Detection-System
-```
-
-### 2. Set up the backend
-
-```bash
+# backend
 cd backend
 python -m venv .venv
-```
-
-Activate the virtual environment:
-
-```bash
-# Windows
-.venv\Scripts\activate
-
-# macOS/Linux
-source .venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-```
 
-Start the Flask API:
-
-```bash
-python app.py
-```
-
-The backend runs at:
-
-```text
-http://127.0.0.1:5000
-```
-
-### 3. Set up the frontend
-
-Open a new terminal:
-
-```bash
-cd frontend
+# frontend (build once)
+cd ../frontend
 npm install
-npm run dev
+npm run build
+
+# run
+cd ..
+python backend/app.py
 ```
 
-The frontend runs at:
+For frontend development run `python backend/app.py` and, in another terminal, `npm run dev` inside
+`frontend/` (API calls are proxied to port 5000).
 
-```text
-http://127.0.0.1:5173
-```
+## Retraining the model
 
-If your backend runs on a different URL, create a `.env` file inside `frontend/`:
+1. Download the dataset zip from Kaggle (no account needed):
 
-```env
-VITE_API_URL=http://127.0.0.1:5000
-```
+   ```bash
+   curl -L -o Dataset/new-plant-diseases-dataset.zip https://www.kaggle.com/api/v1/datasets/download/vipoooool/new-plant-diseases-dataset
+   ```
 
-## Usage
+   Extract it so that this folder exists:
+   `Dataset/New Plant Diseases Dataset(Augmented)/New Plant Diseases Dataset(Augmented)/train`
 
-1. Start the Flask backend.
-2. Start the React frontend.
-3. Open the app in your browser.
-4. Go to the prediction page.
-5. Upload a clear plant leaf image.
-6. Click `Detect Disease`.
-7. Review the predicted disease, confidence score, treatment, and prevention guidance.
+2. Install the training packages (an NVIDIA GPU is strongly recommended):
 
-For best results, use a clear, well-lit image with one leaf in focus and minimal background clutter.
+   ```bash
+   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+   pip install -r backend/requirements-train.txt
+   ```
 
-## API Documentation
+3. Train:
 
-### Health Check
+   ```bash
+   python backend/train_cnn.py --data-root "Dataset/New Plant Diseases Dataset(Augmented)/New Plant Diseases Dataset(Augmented)"
+   ```
 
-```http
-GET /health
-```
+   Useful options: `--epochs 4`, `--batch-size 32`, `--arch mobilenet_v3_large`, `--amp` (RTX cards only).
+   Restart the app afterwards so it loads the new model.
 
-Example response:
+## API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | model status, accuracy, phone address |
+| `POST` | `/api/predict` | form fields: `image` (photo), optional `crop` (e.g. `tomato`) |
+| `GET` | `/api/qr.svg` | QR code of the phone address |
+
+`/health` and `/predict` still work for older clients.
+
+Example `/api/predict` response (shortened):
 
 ```json
 {
-  "status": "ok",
-  "model_loaded": true,
-  "model_error": null,
-  "validation_accuracy": 0.8476553608012748,
-  "classes": 38
+  "raw_class": "Tomato___Early_blight",
+  "disease": "Tomato – Early blight",
+  "confidence": 98.4,
+  "certainty": "high",
+  "severity": "medium",
+  "type": "fungus",
+  "is_healthy": false,
+  "info": { "en": { "title": "...", "symptoms": "...", "steps": ["..."], "prevention": ["..."] }, "hi": { }, "ne": { } },
+  "alternatives": [],
+  "warnings": []
 }
 ```
 
-### Predict Disease
-
-```http
-POST /predict
-```
-
-Request type:
-
-```text
-multipart/form-data
-```
-
-Form field:
-
-```text
-image: JPG, JPEG, or PNG file
-```
-
-Example response:
-
-```json
-{
-  "disease": "Apple Cedar apple rust",
-  "confidence": 51.79,
-  "category": "Disease",
-  "treatment": "Remove nearby cedar galls where practical and apply a recommended fungicide early in the season.",
-  "prevention": "Plant resistant varieties and separate apple trees from alternate cedar hosts when possible.",
-  "raw_class": "Apple___Cedar_apple_rust",
-  "modelLoaded": true,
-  "note": "The model is uncertain about this image. Try a sharper, well-lit leaf photo on a plain background."
-}
-```
-
-## Retraining the Model
-
-Make sure the Kaggle dataset is extracted under the `Dataset` folder, then run:
-
-```bash
-python backend/train_pkl_model.py ^
-  --train-dir "Dataset\New Plant Diseases Dataset(Augmented)\New Plant Diseases Dataset(Augmented)\train" ^
-  --valid-dir "Dataset\New Plant Diseases Dataset(Augmented)\New Plant Diseases Dataset(Augmented)\valid" ^
-  --output "backend\models\plant_disease_model.pkl" ^
-  --batch-size 512 ^
-  --max-iter 25 ^
-  --alpha 0.00001
-```
-
-For macOS/Linux, use backslashes only inside folder names and replace `^` with `\` for line continuation.
-
-You can also use the notebook:
-
-```text
-Notebook/Plant_Disease_Detection_System.ipynb
-```
-
-After retraining, restart the Flask backend so it loads the new model file.
-
-## Results
-
-| Metric | Value |
-| --- | ---: |
-| Classes | 38 |
-| Training images | 70,295 |
-| Validation images | 17,572 |
-| Validation accuracy | 84.77% |
-
-Sample verified predictions:
-
-| Image | Prediction |
-| --- | --- |
-| `AppleCedarRust2.JPG` | `Apple___Cedar_apple_rust` |
-| `AppleScab2.JPG` | `Apple___Apple_scab` |
-| `PotatoEarlyBlight1.JPG` | `Potato___Early_blight` |
-| `CornCommonRust1.JPG` | `Corn_(maize)___Common_rust_` |
-
-## Limitations
-
-- The model is intended for educational and prototype use.
-- Predictions depend heavily on image quality, lighting, angle, and background.
-- Some visually similar diseases can still be confused.
-- The result should not replace expert agricultural advice.
-- For production-grade accuracy, a transfer-learning CNN or vision transformer model would be recommended.
-
-## Roadmap
-
-- Add user authentication
-- Store prediction history in a database
-- Add Grad-CAM or visual explanation overlays
-- Deploy frontend and backend to a cloud platform
-- Add mobile camera capture support
-- Train a deep learning model for higher real-world accuracy
-
-## Contributing
-
-Contributions are welcome. To contribute:
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Commit your changes.
-4. Open a pull request with a clear description.
-
-## License
-
-This project is currently provided for educational use. Add a license file such as `MIT`, `Apache-2.0`, or another license before publishing if you want others to reuse or contribute to the project.
+`certainty` is `high` (≥ 85%), `medium` (60–85%) or `low`. `warnings` may contain `too_dark`,
+`too_bright`, `blurry`, `no_leaf`, `crop_mismatch`.
 
 ## Acknowledgements
 
-- Kaggle dataset by `vipoooool`
-- PlantVillage-style plant disease image classes
-- Flask, React, Vite, Tailwind CSS, and scikit-learn open-source communities
+- Kaggle dataset by `vipoooool` (PlantVillage-based)
+- Original PlantDx project by RIT8603
+- Flask, React, Vite, Tailwind CSS, PyTorch, ONNX Runtime

@@ -11,6 +11,7 @@ dist/
 backend/models/*.h5
 backend/models/*.keras
 backend/models/*.pb
+backend/models/*.pt
 backend/models/saved_model/
 Dataset/
 *.zip

@@ -1,10 +1,14 @@
+# Everything needed to RUN the app (no GPU required).
 Flask==3.1.0
 flask-cors==5.0.0
+waitress>=3.0
 numpy==2.0.2
 Pillow==11.0.0
+onnxruntime>=1.20
+segno>=1.6
+
+# Only used by the original scikit-learn fallback model (models/plant_disease_model.pkl).
 scikit-learn==1.6.1
-tensorflow==2.18.0
-gunicorn
 
-
-
+# Only used for Linux hosting (e.g. Render); not installed on Windows.
+gunicorn; sys_platform != "win32"

@@ -1,27 +1,34 @@
-import { ImagePlus, RotateCcw, Trash2, UploadCloud } from "lucide-react";
+import { Camera, ImagePlus, RotateCcw, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
+import { useLanguage } from "../i18n.jsx";
 
-const acceptedTypes = ["image/jpeg", "image/png", "image/jpg"];
-
-export default function UploadBox({ file, previewUrl, onFileSelect, onRemove }) {
-  const inputRef = useRef(null);
+export default function UploadBox({ previewUrl, onFileSelect, onRemove }) {
+  const cameraRef = useRef(null);
+  const galleryRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
+  const { t } = useLanguage();
 
   function handleFile(nextFile) {
     if (!nextFile) return;
-    if (!acceptedTypes.includes(nextFile.type)) {
-      setError("Upload a JPG or PNG leaf image.");
+    // Some phones report no type at all; only reject files that are clearly not photos.
+    if (nextFile.type && !nextFile.type.startsWith("image/")) {
+      setError(t("error.notImage"));
       return;
     }
     setError("");
     onFileSelect(nextFile);
   }
 
+  function handleInput(event) {
+    handleFile(event.target.files?.[0]);
+    event.target.value = ""; // lets the user pick the same photo again
+  }
+
   return (
     <div className="rounded-lg border border-forest-100 bg-white p-4 shadow-soft">
       <div
-        className={`grid min-h-[320px] place-items-center rounded-lg border-2 border-dashed p-4 text-center transition ${
+        className={`rounded-lg border-2 border-dashed p-4 text-center transition ${
           dragging ? "border-forest-500 bg-forest-50" : "border-forest-200 bg-[#fbfdf8]"
         }`}
         onDragEnter={(event) => {
@@ -37,63 +44,55 @@ export default function UploadBox({ file, previewUrl, onFileSelect, onRemove }) 
         }}
       >
         {previewUrl ? (
-          <div className="w-full">
-            <img
-              src={previewUrl}
-              alt="Uploaded plant leaf preview"
-              className="mx-auto h-64 w-full rounded-md object-cover sm:h-80"
-            />
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="min-w-0 flex-1 truncate text-left text-sm font-medium text-slate-700">{file?.name}</p>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-2 rounded-md border border-forest-200 px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-forest-50"
-                  onClick={() => inputRef.current?.click()}
-                >
-                  <RotateCcw size={16} aria-hidden="true" />
-                  Replace
-                </button>
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-2 rounded-md border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
-                  onClick={onRemove}
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                  Remove
-                </button>
-              </div>
+          <div>
+            <img src={previewUrl} alt="" className="mx-auto max-h-80 w-full rounded-md object-contain" />
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                className="inline-flex items-center gap-2 rounded-md border border-forest-200 px-4 py-3 text-base font-semibold text-forest-800 hover:bg-forest-50"
+                onClick={() => galleryRef.current?.click()}
+              >
+                <RotateCcw size={18} aria-hidden="true" />
+                {t("predict.change")}
+              </button>
+              <button
+                type="button"
+                className="inline-flex items-center gap-2 rounded-md border border-red-200 px-4 py-3 text-base font-semibold text-red-700 hover:bg-red-50"
+                onClick={onRemove}
+              >
+                <Trash2 size={18} aria-hidden="true" />
+                {t("predict.remove")}
+              </button>
             </div>
           </div>
         ) : (
-          <div className="max-w-md">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-lg bg-forest-100 text-forest-700">
-              <UploadCloud size={30} aria-hidden="true" />
+          <div className="py-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                className="inline-flex min-h-[64px] items-center justify-center gap-3 rounded-lg bg-forest-700 px-4 py-4 text-lg font-bold text-white shadow-sm hover:bg-forest-800"
+                onClick={() => cameraRef.current?.click()}
+              >
+                <Camera size={26} aria-hidden="true" />
+                {t("predict.take")}
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-[64px] items-center justify-center gap-3 rounded-lg border-2 border-forest-600 bg-white px-4 py-4 text-lg font-bold text-forest-800 hover:bg-forest-50"
+                onClick={() => galleryRef.current?.click()}
+              >
+                <ImagePlus size={26} aria-hidden="true" />
+                {t("predict.choose")}
+              </button>
             </div>
-            <h2 className="mt-5 text-xl font-semibold text-forest-900">Upload a leaf image</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Drag and drop a JPG or PNG image, or choose a file from your device.
-            </p>
-            <button
-              type="button"
-              className="mt-6 inline-flex items-center gap-2 rounded-md bg-forest-700 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-forest-800"
-              onClick={() => inputRef.current?.click()}
-            >
-              <ImagePlus size={18} aria-hidden="true" />
-              Choose Image
-            </button>
+            <p className="mt-4 hidden text-sm text-slate-500 md:block">{t("predict.drop")}</p>
           </div>
         )}
       </div>
 
-      <input
-        ref={inputRef}
-        className="sr-only"
-        type="file"
-        accept="image/png,image/jpeg,image/jpg"
-        onChange={(event) => handleFile(event.target.files?.[0])}
-      />
-      {error && <p className="mt-3 text-sm font-medium text-red-700">{error}</p>}
+      <input ref={cameraRef} className="sr-only" type="file" accept="image/*" capture="environment" onChange={handleInput} />
+      <input ref={galleryRef} className="sr-only" type="file" accept="image/*" onChange={handleInput} />
+      {error && <p className="mt-3 text-base font-medium text-red-700">{error}</p>}
     </div>
   );
 }

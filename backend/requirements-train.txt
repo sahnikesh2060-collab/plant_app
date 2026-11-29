@@ -1,0 +1,9 @@
+# Only needed to RETRAIN the model (backend/train_cnn.py). Not needed to run the app.
+#
+# Install GPU PyTorch first (NVIDIA card, Windows/Linux):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# then:
+#   pip install -r requirements-train.txt
+torch
+torchvision
+onnx
