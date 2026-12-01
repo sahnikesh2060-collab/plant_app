@@ -855,6 +855,15 @@ def is_healthy(class_name):
     return "healthy" in class_name.lower()
 
 
+# Diseases that cannot be cured once a plant has them: the advice is to remove plants and stop the spread.
+NO_CURE = {
+    "Grape___Esca_(Black_Measles)",
+    "Orange___Haunglongbing_(Citrus_greening)",
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+    "Tomato___Tomato_mosaic_virus",
+}
+
+
 def get_info(class_name):
     """Full bilingual record for one model class."""
     entry = HEALTHY if is_healthy(class_name) else DISEASES.get(class_name, FALLBACK)
@@ -878,6 +887,7 @@ def get_info(class_name):
         "crop_id": crop_id,
         "type": entry["type"],
         "severity": entry["severity"],
+        "curable": "none" if is_healthy(class_name) else ("no" if class_name in NO_CURE else "yes"),
         "info": info,
     }
 

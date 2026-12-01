@@ -1,4 +1,6 @@
-import { CalendarDays, Coins, Info, ListChecks, MapPin, ShoppingBasket, Sprout } from "lucide-react";
+import { CalendarDays, Coins, Info, ListChecks, MapPin, Search, ShoppingBasket, Sprout } from "lucide-react";
+
+const REGIONS = ["all", "terai", "hills", "high"];
 import { useRef, useState } from "react";
 import { GUIDE, MONTHS } from "../guideData.js";
 import { useLanguage } from "../i18n.jsx";
@@ -8,13 +10,23 @@ export default function Guide() {
   const { t, lang } = useLanguage();
   const [month, setMonth] = useState(() => new Date().getMonth() + 1);
   const [cropId, setCropId] = useState(GUIDE[0].id);
+  const [region, setRegion] = useState("all");
+  const [query, setQuery] = useState("");
   const detailRef = useRef(null);
 
   const months = MONTHS[lang] || MONTHS.en;
-  const plantNow = GUIDE.filter((crop) => crop.plant.includes(month));
-  const sellsWell = GUIDE.filter((crop) => crop.goodPrice.includes(month));
-  const crop = GUIDE.find((item) => item.id === cropId) || GUIDE[0];
-  const text = crop[lang] || crop.en;
+  // Search by crop name (in any of the three languages) and filter by where the farm is.
+  const wanted = query.trim().toLowerCase();
+  const plantMonths = (item) => (region === "all" ? item.plant : item.regions[region] || []);
+  const visible = GUIDE.filter(
+    (item) =>
+      plantMonths(item).length > 0 &&
+      (!wanted || ["en", "hi", "ne"].some((code) => item[code].name.toLowerCase().includes(wanted)))
+  );
+  const plantNow = visible.filter((item) => plantMonths(item).includes(month));
+  const sellsWell = visible.filter((item) => item.goodPrice.includes(month));
+  const crop = visible.find((item) => item.id === cropId) || visible[0] || null;
+  const text = crop ? crop[lang] || crop.en : null;
 
   function openCrop(id) {
     setCropId(id);
@@ -29,6 +41,40 @@ export default function Guide() {
         <Info className="mt-1 shrink-0" size={20} aria-hidden="true" />
         <span>{t("guide.note")}</span>
       </p>
+
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <label className="flex min-h-[56px] items-center gap-3 rounded-lg border-2 border-forest-200 bg-white px-4 focus-within:border-forest-600">
+          <Search className="shrink-0 text-forest-700" size={22} aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("guide.search")}
+            aria-label={t("guide.search")}
+            className="w-full bg-transparent py-3 text-lg text-slate-900 outline-none placeholder:text-slate-400"
+          />
+        </label>
+        <div>
+          <p className="text-base font-bold text-forest-900">{t("guide.region")}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {REGIONS.map((code) => (
+              <button
+                key={code}
+                type="button"
+                aria-pressed={region === code}
+                onClick={() => setRegion(code)}
+                className={`min-h-[44px] rounded-full border-2 px-4 py-2 text-base font-semibold transition ${
+                  region === code
+                    ? "border-forest-700 bg-forest-100 text-forest-900"
+                    : "border-forest-100 bg-white text-slate-700 hover:border-forest-300"
+                }`}
+              >
+                {t(`region.${code}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
 
       <h2 className="mt-8 text-xl font-bold text-forest-900">{t("guide.month")}</h2>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
@@ -58,7 +104,7 @@ export default function Guide() {
         {t("guide.crop")}
       </h2>
       <div className="mt-3 flex flex-wrap gap-2">
-        {GUIDE.map((item) => (
+        {visible.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -76,6 +122,10 @@ export default function Guide() {
         ))}
       </div>
 
+      {!crop && (
+        <p className="mt-4 rounded-lg border border-forest-100 bg-white p-5 text-lg text-slate-700">{t("guide.noMatch")}</p>
+      )}
+      {crop && (
       <article className="mt-5 rounded-lg border border-forest-100 bg-white p-5 shadow-soft sm:p-6">
         <h3 className="flex items-center gap-3 text-2xl font-bold text-forest-950">
           <span aria-hidden="true">{crop.emoji}</span>
@@ -106,6 +156,7 @@ export default function Guide() {
           </div>
         </div>
       </article>
+      )}
     </section>
   );
 }

@@ -21,6 +21,9 @@ HIGH_CONFIDENCE = 85.0
 LOW_CONFIDENCE = 60.0
 # How much Gemini's vote counts, on the same 0-1 scale as the offline model's score for a class.
 VOTE = {"high": 0.6, "medium": 0.4, "low": 0.2}
+# A vote from a lighter "flash-lite" model counts for less: with this factor a confident lite
+# disagreement can no longer pull a very sure offline answer (99%) below "very sure".
+LITE_MODEL_FACTOR = 0.25
 # Confidence shown when the answer comes from Gemini alone.
 ONLINE_ONLY_CONFIDENCE = {"high": 75.0, "medium": 55.0}
 
@@ -60,6 +63,7 @@ def _from_class(local, class_name, confidence, alternatives):
             "certainty": _certainty(confidence),
             "severity": details["severity"],
             "type": details["type"],
+            "curable": details["curable"],
             "info": details["info"],
             "treatment": " ".join(english["steps"]),
             "prevention": " ".join(english["prevention"]),
@@ -91,6 +95,8 @@ def _from_opinion(local, opinion):
     result.update(
         {
             "raw_class": "online",
+            "curable": "unknown",
+            "related": [],
             "crop": opinion["known_crop"] if opinion["known_crop"] in CROPS else None,
             "is_healthy": healthy,
             "category": "Healthy" if healthy else "Disease",
@@ -136,7 +142,10 @@ def fuse(local, scores, class_names, opinion, selected_crop=None):
 
     if online_class != "none":
         totals = {name: float(score) for name, score in zip(class_names, scores)}
-        totals[online_class] = totals.get(online_class, 0.0) + VOTE[opinion["confidence"]]
+        vote = VOTE[opinion["confidence"]]
+        if "lite" in str(opinion.get("model", "")):
+            vote *= LITE_MODEL_FACTOR  # the lighter Gemini models were wrong more often in live checks
+        totals[online_class] = totals.get(online_class, 0.0) + vote
         order = sorted(totals, key=totals.get, reverse=True)
         winner, runner_up = order[0], order[1]
         share = 100.0 * totals[winner] / (totals[winner] + totals[runner_up])

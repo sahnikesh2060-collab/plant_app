@@ -164,6 +164,17 @@ export default function PredictionCard({ result, onReset, afterBanner = null }) 
         )}
       </section>
 
+      {!unsure && !result.is_healthy && ["yes", "no"].includes(result.curable) && (
+        <section
+          className={`rounded-lg border-2 p-5 ${
+            result.curable === "yes" ? "border-forest-200 bg-forest-50" : "border-red-200 bg-red-50"
+          }`}
+        >
+          <h3 className="text-lg font-bold text-forest-950">{t("result.cureTitle")}</h3>
+          <p className="mt-2 text-base leading-7 text-slate-800">{t(`cure.${result.curable}`)}</p>
+        </section>
+      )}
+
       {!unsure && (
         <>
           <InfoPanel icon={<Eye size={22} aria-hidden="true" />} title={t("result.symptoms")}>
@@ -191,6 +202,21 @@ export default function PredictionCard({ result, onReset, afterBanner = null }) 
             </ul>
           </InfoPanel>
         </>
+      )}
+
+      {!unsure && !result.is_healthy && result.related?.length > 0 && (
+        <section className="rounded-lg border border-forest-100 bg-white p-5 shadow-soft">
+          <h3 className="text-lg font-bold text-forest-900">{t("result.related")}</h3>
+          <ul className="mt-3 space-y-3">
+            {result.related.map((item) => (
+              <li key={item.raw_class} className="text-base leading-7 text-slate-700">
+                <span className="font-semibold text-slate-900">{item.title?.[lang] || item.title?.en}</span>
+                <br />
+                {item.symptoms?.[lang] || item.symptoms?.en}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {result.alternatives?.length > 0 && (

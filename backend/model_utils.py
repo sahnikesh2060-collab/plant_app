@@ -165,7 +165,29 @@ class PredictionService:
             "modelLoaded": True,
             "model": self.model_name,
         }
+        result["curable"] = details["curable"]
+        result["related"] = self._related(raw_label, probabilities)
         return result, np.asarray(ranked, dtype=np.float64)
+
+    def _related(self, raw_label, probabilities, limit=3):
+        """Other diseases of the same crop, most similar-looking first, so the farmer can compare the signs."""
+        crop = crop_id_of(raw_label)
+        others = [
+            (float(probabilities[index]), name)
+            for index, name in enumerate(self.class_names)
+            if name != raw_label and crop_id_of(name) == crop and not is_healthy(name)
+        ]
+        related = []
+        for _, name in sorted(others, reverse=True)[:limit]:
+            info = get_info(name)["info"]
+            related.append(
+                {
+                    "raw_class": name,
+                    "title": {language: info[language]["title"] for language in info},
+                    "symptoms": {language: info[language]["symptoms"] for language in info},
+                }
+            )
+        return related
 
     def _read_image(self, image_file):
         try:

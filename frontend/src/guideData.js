@@ -4,6 +4,7 @@
 // variety, and prices change every year - the page tells the farmer to confirm locally.
 // The text has NOT been reviewed by an agronomist. Months are numbers 1-12 (1 = January).
 //   plant     = months in which planting/sowing is usual somewhere in the country
+//   regions   = the same planting months split by area: Terai, mid-hills, high hills
 //   goodPrice = months in which the crop usually sells for more (off-season or early supply)
 
 export const MONTHS = {
@@ -21,6 +22,7 @@ export const GUIDE = [
     id: "tomato",
     emoji: "🍅",
     plant: [3, 4, 5, 6, 9, 10, 11],
+    regions: { terai: [9, 10, 11], hills: [3, 4, 5, 6], high: [] },
     goodPrice: [6, 7, 8, 9],
     en: {
       name: "Tomato",
@@ -69,6 +71,7 @@ export const GUIDE = [
     id: "potato",
     emoji: "🥔",
     plant: [1, 2, 3, 4, 8, 9, 10, 11],
+    regions: { terai: [10, 11], hills: [1, 2, 8, 9], high: [3, 4] },
     goodPrice: [9, 10, 11, 12],
     en: {
       name: "Potato",
@@ -117,6 +120,7 @@ export const GUIDE = [
     id: "corn",
     emoji: "🌽",
     plant: [2, 3, 4, 5, 6, 9, 10],
+    regions: { terai: [2, 3, 4, 5, 6, 9, 10], hills: [3, 4, 5], high: [3, 4] },
     goodPrice: [6, 7, 8],
     en: {
       name: "Maize",
@@ -165,6 +169,7 @@ export const GUIDE = [
     id: "pepper",
     emoji: "🫑",
     plant: [3, 4, 5, 9, 10],
+    regions: { terai: [9, 10], hills: [3, 4, 5], high: [] },
     goodPrice: [6, 7, 8, 9],
     en: {
       name: "Bell pepper (capsicum)",
@@ -213,6 +218,7 @@ export const GUIDE = [
     id: "soybean",
     emoji: "🌱",
     plant: [6, 7],
+    regions: { terai: [6, 7], hills: [6, 7], high: [] },
     goodPrice: [9, 10],
     en: {
       name: "Soybean",
@@ -261,6 +267,7 @@ export const GUIDE = [
     id: "squash",
     emoji: "🎃",
     plant: [2, 3, 4, 6, 7],
+    regions: { terai: [2, 3], hills: [2, 3, 4, 6, 7], high: [] },
     goodPrice: [3, 4, 5],
     en: {
       name: "Squash and pumpkin",
@@ -309,6 +316,7 @@ export const GUIDE = [
     id: "strawberry",
     emoji: "🍓",
     plant: [9, 10],
+    regions: { terai: [], hills: [9, 10], high: [] },
     goodPrice: [1, 2, 3],
     en: {
       name: "Strawberry",
@@ -357,6 +365,7 @@ export const GUIDE = [
     id: "orange",
     emoji: "🍊",
     plant: [6, 7],
+    regions: { terai: [], hills: [6, 7], high: [] },
     goodPrice: [1, 2],
     en: {
       name: "Orange (mandarin)",
@@ -405,6 +414,7 @@ export const GUIDE = [
     id: "apple",
     emoji: "🍎",
     plant: [12, 1, 2],
+    regions: { terai: [], hills: [], high: [12, 1, 2] },
     goodPrice: [11, 12, 1],
     en: {
       name: "Apple",
@@ -453,6 +463,7 @@ export const GUIDE = [
     id: "peach",
     emoji: "🍑",
     plant: [12, 1, 2],
+    regions: { terai: [], hills: [12, 1, 2], high: [12, 1, 2] },
     goodPrice: [5, 6],
     en: {
       name: "Peach",

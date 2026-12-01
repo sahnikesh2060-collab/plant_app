@@ -44,6 +44,13 @@ export default function Home() {
             {t("home.cta")}
             <ArrowRight size={22} aria-hidden="true" />
           </Link>
+          <Link
+            to="/guide"
+            className="mt-3 inline-flex min-h-[56px] items-center gap-3 rounded-lg border-2 border-forest-600 bg-white px-6 py-3 text-lg font-bold text-forest-800 hover:bg-forest-50 sm:ml-3"
+          >
+            <Sprout size={22} aria-hidden="true" />
+            {t("guide.title")}
+          </Link>
           <p className="mt-5 flex items-center gap-2 text-base text-slate-600">
             <WifiOff size={18} aria-hidden="true" />
             {t(online ? "home.offlineOnline" : "home.offline")}
