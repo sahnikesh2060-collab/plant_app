@@ -6,6 +6,7 @@ import { LANGUAGES, useLanguage } from "../i18n.jsx";
 const links = [
   { to: "/", key: "nav.home" },
   { to: "/predict", key: "nav.check" },
+  { to: "/guide", key: "nav.guide" },
   { to: "/history", key: "nav.history" },
   { to: "/about", key: "nav.about" }
 ];
